@@ -117,9 +117,9 @@
         <div class="caustics"></div>
         <canvas id="effects-canvas"></canvas>
         
-        <!-- 해파리 1 -->
+        <!-- 해파리 1 (요청해주신 새로운 GIF 적용) -->
         <div class="jelly-wrapper" id="jelly1">
-            <img class="jelly-img" src="https://github.com/user-attachments/assets/8525aa38-6469-41ea-b136-3900e5cac7c8" alt="해파리 1" />
+            <img class="jelly-img" src="https://github.com/user-attachments/assets/f206d521-0cb3-4fae-82dd-3c611711525c" alt="해파리 1" />
         </div>
 
         <!-- 해파리 2 -->
@@ -228,7 +228,7 @@
 
 
         // ==============================================
-        // 2. 해파리 유영 물리 및 상호작용 (거리유지 & 겹침 방지)
+        // 2. 해파리 유영 물리 및 상호작용
         // ==============================================
         class FloatingJelly {
             constructor(elementId, initialX, initialY) {
@@ -238,15 +238,16 @@
                 this.x = initialX;
                 this.y = initialY;
                 
-                this.vx = (Math.random() - 0.5) * 0.5;
-                this.vy = (Math.random() - 0.5) * 0.5;
+                this.vx = (Math.random() - 0.5) * 0.8;
+                this.vy = (Math.random() - 0.5) * 0.8;
                 
                 this.angle = 0;
                 this.targetAngle = 0;
                 
                 this.timeSeed = Math.random() * 1000;
                 this.isSquishing = false;
-                this.radius = 100; // 크기 동일화 (200px / 2)
+
+                this.render();
 
                 this.wrapper.addEventListener('pointerdown', (e) => this.squish(e));
             }
@@ -271,29 +272,25 @@
             update() {
                 this.timeSeed += 0.005;
 
-                // 유영 노이즈 알고리즘
                 const noiseX = Math.sin(this.timeSeed) * Math.cos(this.timeSeed * 0.7);
                 const noiseY = Math.cos(this.timeSeed * 0.8) * Math.sin(this.timeSeed * 0.5);
 
-                this.vx += noiseX * 0.012;
-                this.vy += noiseY * 0.012;
+                this.vx += noiseX * 0.015;
+                this.vy += noiseY * 0.015;
 
-                // 속도 상한선
-                const maxSpeed = 1.0;
+                const maxSpeed = 1.2;
                 const speed = Math.hypot(this.vx, this.vy);
                 if (speed > maxSpeed) {
                     this.vx = (this.vx / speed) * maxSpeed;
                     this.vy = (this.vy / speed) * maxSpeed;
                 }
 
-                // 수중 감쇄
-                this.vx *= 0.985;
-                this.vy *= 0.985;
+                this.vx *= 0.988;
+                this.vy *= 0.988;
 
                 this.x += this.vx;
                 this.y += this.vy;
 
-                // 방향 회전
                 if (Math.abs(this.vx) > 0.05 || Math.abs(this.vy) > 0.05) {
                     this.targetAngle = Math.atan2(this.vy, this.vx) + Math.PI / 2;
                 }
@@ -303,15 +300,14 @@
                 while (diff > Math.PI) diff -= Math.PI * 2;
                 this.angle += diff * 0.03;
 
-                // 화면 경계 반사
-                const margin = 120;
+                const margin = 80;
                 const screenW = window.innerWidth;
                 const screenH = window.innerHeight;
 
-                if (this.x < margin) { this.vx += 0.04; }
-                if (this.x > screenW - margin - 200) { this.vx -= 0.04; }
-                if (this.y < margin) { this.vy += 0.04; }
-                if (this.y > screenH - margin - 200) { this.vy -= 0.04; }
+                if (this.x < margin) { this.vx += 0.03; }
+                if (this.x > screenW - margin - 200) { this.vx -= 0.03; }
+                if (this.y < margin) { this.vy += 0.03; }
+                if (this.y > screenH - margin - 200) { this.vy -= 0.03; }
 
                 this.render();
             }
@@ -322,19 +318,11 @@
             }
         }
 
-        // 초기 시작 위치 (화면 중앙 근처)
-        const startX1 = window.innerWidth * 0.5 - 220;
-        const startY1 = window.innerHeight * 0.5 - 100;
+        let jelly1, jelly2;
 
-        const startX2 = window.innerWidth * 0.5 + 20;
-        const startY2 = window.innerHeight * 0.5 - 100;
-
-        const jelly1 = new FloatingJelly('jelly1', startX1, startY1);
-        const jelly2 = new FloatingJelly('jelly2', startX2, startY2);
-
-        // 상호 간 거리 유지 및 겹침 방지 처리 알고리즘
         function handleInteraction(j1, j2) {
-            // 각 해파리의 중심점 계산
+            if (!j1 || !j2) return;
+
             const c1x = j1.x + 100;
             const c1y = j1.y + 100;
             const c2x = j2.x + 100;
@@ -344,13 +332,12 @@
             const dy = c2y - c1y;
             const dist = Math.hypot(dx, dy);
 
-            const minDistance = 220; // 겹치지 않기 위한 최소 거리에 관한 값
-            const maxDistance = 450; // 멀어지지 않기 위한 최대 거리에 관한 값
+            const minDistance = 210;
+            const maxDistance = 480;
 
-            // 1. 겹침 방지 (서로 밀어냄)
             if (dist < minDistance && dist > 0) {
                 const overlap = minDistance - dist;
-                const force = (overlap / minDistance) * 0.05;
+                const force = (overlap / minDistance) * 0.06;
                 const nx = dx / dist;
                 const ny = dy / dist;
 
@@ -360,9 +347,8 @@
                 j2.vy += ny * force;
             }
 
-            // 2. 멀어짐 방지 (서로 당김)
             if (dist > maxDistance) {
-                const pull = (dist - maxDistance) * 0.0003;
+                const pull = (dist - maxDistance) * 0.0002;
                 const nx = dx / dist;
                 const ny = dy / dist;
 
@@ -373,15 +359,29 @@
             }
         }
 
-        // 메인 루프 (60FPS)
-        function mainLoop() {
-            handleInteraction(jelly1, jelly2);
-            jelly1.update();
-            jelly2.update();
-            requestAnimationFrame(mainLoop);
+        function initJellies() {
+            const startX1 = Math.max(50, (window.innerWidth / 2) - 220);
+            const startY1 = Math.max(50, (window.innerHeight / 2) - 100);
+
+            const startX2 = Math.min(window.innerWidth - 250, (window.innerWidth / 2) + 20);
+            const startY2 = Math.max(50, (window.innerHeight / 2) - 100);
+
+            jelly1 = new FloatingJelly('jelly1', startX1, startY1);
+            jelly2 = new FloatingJelly('jelly2', startX2, startY2);
         }
 
-        mainLoop();
+        window.addEventListener('DOMContentLoaded', () => {
+            initJellies();
+
+            function mainLoop() {
+                handleInteraction(jelly1, jelly2);
+                jelly1.update();
+                jelly2.update();
+                requestAnimationFrame(mainLoop);
+            }
+
+            mainLoop();
+        });
     </script>
 </body>
 </html>
