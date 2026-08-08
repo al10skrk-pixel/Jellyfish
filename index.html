@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Jellyfish Ocean</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    background:
+        radial-gradient(
+            ellipse at 50% 110%,
+            rgba(73, 191, 202, 0.55) 0%,
+            transparent 45%
+        ),
+        linear-gradient(
+            180deg,
+            #061a35 0%,
+            #07385b 35%,
+            #08718a 70%,
+            #0b9ca0 100%
+        );
+
+    position: relative;
+}
+
+/* --------------------------------
+   미세한 바닷속 빛
+-------------------------------- */
+
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            ellipse at 20% 20%,
+            rgba(255,255,255,0.10),
+            transparent 30%
+        ),
+        radial-gradient(
+            ellipse at 80% 40%,
+            rgba(100,230,255,0.08),
+            transparent 35%
+        );
+
+    pointer-events: none;
+}
+
+
+/* --------------------------------
+   미세 입자
+-------------------------------- */
+
+.particles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+
+    width: 2px;
+    height: 2px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.45);
+
+    animation:
+        particleFloat linear infinite,
+        particleTwinkle ease-in-out infinite alternate;
+}
+
+@keyframes particleFloat {
+
+    from {
+        transform: translate3d(0, 110vh, 0);
+    }
+
+    to {
+        transform: translate3d(
+            var(--drift),
+            -10vh,
+            0
+        );
+    }
+
+}
+
+@keyframes particleTwinkle {
+
+    from {
+        opacity: 0.15;
+    }
+
+    to {
+        opacity: 0.7;
+    }
+
+}
+
+
+/* --------------------------------
+   기포
+-------------------------------- */
+
+.bubbles {
+    position: absolute;
+    inset: 0;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+.bubble {
+    position: absolute;
+
+    bottom: -80px;
+
+    width: var(--size);
+    height: var(--size);
+
+    border-radius: 50%;
+
+    border:
+        1px solid rgba(255,255,255,0.38);
+
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            rgba(255,255,255,0.35),
+            rgba(255,255,255,0.05) 40%,
+            transparent 70%
+        );
+
+    box-shadow:
+        inset 0 0 8px rgba(255,255,255,0.15),
+        0 0 8px rgba(255,255,255,0.05);
+
+    animation:
+        bubbleRise var(--duration) linear infinite;
+
+    animation-delay: var(--delay);
+}
+
+@keyframes bubbleRise {
+
+    0% {
+        transform:
+            translate3d(0, 0, 0)
+            scale(0.7);
+
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.6;
+    }
+
+    45% {
+        transform:
+            translate3d(var(--drift), -45vh, 0)
+            scale(1);
+    }
+
+    80% {
+        opacity: 0.45;
+    }
+
+    100% {
+        transform:
+            translate3d(
+                calc(var(--drift) * -0.6),
+                -115vh,
+                0
+            )
+            scale(1.15);
+
+        opacity: 0;
+    }
+}
+
+
+/* --------------------------------
+   해파리 영역
+-------------------------------- */
+
+.jellyfish {
+    position: absolute;
+
+    width: min(28vw, 360px);
+
+    user-select: none;
+    -webkit-user-drag: none;
+
+    cursor: pointer;
+
+    will-change: transform;
+
+    filter:
+        drop-shadow(
+            0 15px 25px rgba(0,0,0,0.12)
+        );
+
+    transition:
+        filter 0.3s ease;
+}
+
+
+/* GIF */
+
+.jellyfish img {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    pointer-events: none;
+
+    user-select: none;
+}
+
+
+/* --------------------------------
+   첫 번째 해파리
+-------------------------------- */
+
+.jellyfish.one {
+
+    left: 13%;
+    top: 25%;
+
+    animation:
+        jellySwim1 8s ease-in-out infinite;
+}
+
+
+/* --------------------------------
+   두 번째 해파리
+-------------------------------- */
+
+.jellyfish.two {
+
+    right: 13%;
+    top: 52%;
+
+    width: min(24vw, 310px);
+
+    animation:
+        jellySwim2 10s ease-in-out infinite;
+}
+
+
+/* --------------------------------
+   해파리 유영
+-------------------------------- */
+
+@keyframes jellySwim1 {
+
+    0% {
+        transform:
+            translate3d(0, 0, 0)
+            rotate(-3deg);
+    }
+
+    25% {
+        transform:
+            translate3d(45px, -55px, 0)
+            rotate(4deg);
+    }
+
+    50% {
+        transform:
+            translate3d(-20px, -110px, 0)
+            rotate(-2deg);
+    }
+
+    75% {
+        transform:
+            translate3d(-55px, -45px, 0)
+            rotate(5deg);
+    }
+
+    100% {
+        transform:
+            translate3d(0, 0, 0)
+            rotate(-3deg);
+    }
+}
+
+
+@keyframes jellySwim2 {
+
+    0% {
+        transform:
+            translate3d(0, 0, 0)
+            rotate(4deg);
+    }
+
+    25% {
+        transform:
+            translate3d(-55px, -70px, 0)
+            rotate(-4deg);
+    }
+
+    50% {
+        transform:
+            translate3d(20px, -125px, 0)
+            rotate(3deg);
+    }
+
+    75% {
+        transform:
+            translate3d(65px, -50px, 0)
+            rotate(-5deg);
+    }
+
+    100% {
+        transform:
+            translate3d(0, 0, 0)
+            rotate(4deg);
+    }
+}
+
+
+/* --------------------------------
+   클릭 → 젤리처럼 꾸욱
+-------------------------------- */
+
+.jellyfish.squish {
+
+    animation:
+        jellySquish 0.65s cubic-bezier(.22,.8,.35,1);
+
+    filter:
+        drop-shadow(
+            0 22px 30px rgba(0,0,0,0.20)
+        );
+}
+
+
+@keyframes jellySquish {
+
+    0% {
+        transform: scale(1,1);
+    }
+
+    15% {
+        transform:
+            scale(1.18,0.78);
+    }
+
+    30% {
+        transform:
+            scale(0.88,1.15);
+    }
+
+    45% {
+        transform:
+            scale(1.08,0.93);
+    }
+
+    65% {
+        transform:
+            scale(0.97,1.04);
+    }
+
+    82% {
+        transform:
+            scale(1.02,0.98);
+    }
+
+    100% {
+        transform:
+            scale(1,1);
+    }
+}
+
+
+/* --------------------------------
+   모바일
+-------------------------------- */
+
+@media (max-width: 700px) {
+
+    .jellyfish.one {
+        width: 55vw;
+        left: 3%;
+        top: 25%;
+    }
+
+    .jellyfish.two {
+        width: 48vw;
+        right: 0%;
+        top: 57%;
+    }
+
+    .bubble {
+        opacity: 0.75;
+    }
+}
+</style>
+</head>
+
+
+<body>
+
+
+<!-- =================================
+     미세 입자
+================================= -->
+
+<div class="particles">
+
+    <span class="particle"
+          style="left:5%; --drift:30px; animation-duration:14s,2s;"></span>
+
+    <span class="particle"
+          style="left:12%; --drift:-40px; animation-duration:19s,3s;"></span>
+
+    <span class="particle"
+          style="left:20%; --drift:55px; animation-duration:16s,2.5s;"></span>
+
+    <span class="particle"
+          style="left:28%; --drift:-25px; animation-duration:22s,4s;"></span>
+
+    <span class="particle"
+          style="left:36%; --drift:45px; animation-duration:17s,3s;"></span>
+
+    <span class="particle"
+          style="left:44%; --drift:-60px; animation-duration:20s,2s;"></span>
+
+    <span class="particle"
+          style="left:52%; --drift:35px; animation-duration:15s,3.5s;"></span>
+
+    <span class="particle"
+          style="left:60%; --drift:-35px; animation-duration:23s,2.5s;"></span>
+
+    <span class="particle"
+          style="left:68%; --drift:60px; animation-duration:18s,4s;"></span>
+
+    <span class="particle"
+          style="left:76%; --drift:-45px; animation-duration:21s,3s;"></span>
+
+    <span class="particle"
+          style="left:84%; --drift:25px; animation-duration:16s,2s;"></span>
+
+    <span class="particle"
+          style="left:92%; --drift:-30px; animation-duration:19s,3.5s;"></span>
+
+</div>
+
+
+<!-- =================================
+     기포
+================================= -->
+
+<div class="bubbles">
+
+    <span class="bubble"
+          style="
+          left:8%;
+          --size:14px;
+          --duration:11s;
+          --delay:-3s;
+          --drift:45px;
+          "></span>
+
+    <span class="bubble"
+          style="
+          left:17%;
+          --size:8px;
+          --duration:14s;
+          --delay:-8s;
+          --drift:-35px;
+          "></span>
+
+    <span class="bubble"
+          style="
+          left:27%;
+          --size:22px;
+          --duration:17s;
+          --delay:-12s;
+          --drift:60px;
+          "></span>
+
+    <span class="bubble"
+          style="
+          left:39%;
+          --size:10px;
+          --duration:12s;
+          --delay:-4s;
+          --drift:-50px;
+          "></span>
+
+    <span class="bubble"
+          style="
+          left:50%;
+          --size:17px;
+          --duration:15s;
+          --delay:-10s;
+          --drift:40px;
+          "></span>
+
+    <span class="bubble"
+          style="
+          left:62%;
+          --size:7px;
+          --duration:10s;
+          --delay:-6s;
+          --drift:-45px;
+          "></span>
+
+    <span class="bubble"
+          style="
+          left:72%;
+          --size:25px;
+          --duration:19s;
+          --delay:-14s;
+          --drift:50px;
+          "></span>
+
+    <span class="bubble"
+          style="
+          left:84%;
+          --size:11px;
+          --duration:13s;
+          --delay:-2s;
+          --drift:-55px;
+          "></span>
+
+    <span class="bubble"
+          style="
+          left:93%;
+          --size:18px;
+          --duration:16s;
+          --delay:-9s;
+          --drift:35px;
+          "></span>
+
+</div>
+
+
+<!-- =================================
+     해파리
+================================= -->
+
+<div class="jellyfish one"
+     onclick="squish(this)">
+
+    <img
+        src="https://github.com/user-attachments/assets/8525aa38-6469-41ea-b136-3900e5cac7c8"
+        alt="Jellyfish 1"
+    >
+
+</div>
+
+
+<div class="jellyfish two"
+     onclick="squish(this)">
+
+    <img
+        src="https://github.com/user-attachments/assets/a1a6ea46-85b2-454e-af50-79e8828a9e97"
+        alt="Jellyfish 2"
+    >
+
+</div>
+
+
+<script>
+
+/* --------------------------------
+   클릭하면 젤리처럼 눌림
+-------------------------------- */
+
+function squish(element) {
+
+    /*
+     * 기존 애니메이션을 잠깐 멈추고
+     * squish 애니메이션을 실행
+     */
+
+    element.classList.remove("squish");
+
+    /*
+     * 브라우저가 class 제거를 인식하도록
+     * 강제로 reflow
+     */
+
+    void element.offsetWidth;
+
+    element.classList.add("squish");
+
+
+    /*
+     * 끝나면 다시 자연스럽게 유영
+     */
+
+    setTimeout(() => {
+
+        element.classList.remove("squish");
+
+    }, 650);
+
+}
+
+</script>
+
+</body>
+</html>
