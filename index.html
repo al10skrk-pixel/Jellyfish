@@ -1,627 +1,388 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Jellyfish Ocean</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-html, body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-}
-
-body {
-    background:
-        radial-gradient(
-            ellipse at 50% 110%,
-            rgba(73, 191, 202, 0.55) 0%,
-            transparent 45%
-        ),
-        linear-gradient(
-            180deg,
-            #061a35 0%,
-            #07385b 35%,
-            #08718a 70%,
-            #0b9ca0 100%
-        );
-
-    position: relative;
-}
-
-/* --------------------------------
-   미세한 바닷속 빛
--------------------------------- */
-
-body::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-
-    background:
-        radial-gradient(
-            ellipse at 20% 20%,
-            rgba(255,255,255,0.10),
-            transparent 30%
-        ),
-        radial-gradient(
-            ellipse at 80% 40%,
-            rgba(100,230,255,0.08),
-            transparent 35%
-        );
-
-    pointer-events: none;
-}
-
-
-/* --------------------------------
-   미세 입자
--------------------------------- */
-
-.particles {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.particle {
-    position: absolute;
-
-    width: 2px;
-    height: 2px;
-
-    border-radius: 50%;
-
-    background: rgba(255,255,255,0.45);
-
-    animation:
-        particleFloat linear infinite,
-        particleTwinkle ease-in-out infinite alternate;
-}
-
-@keyframes particleFloat {
-
-    from {
-        transform: translate3d(0, 110vh, 0);
-    }
-
-    to {
-        transform: translate3d(
-            var(--drift),
-            -10vh,
-            0
-        );
-    }
-
-}
-
-@keyframes particleTwinkle {
-
-    from {
-        opacity: 0.15;
-    }
-
-    to {
-        opacity: 0.7;
-    }
-
-}
-
-
-/* --------------------------------
-   기포
--------------------------------- */
-
-.bubbles {
-    position: absolute;
-    inset: 0;
-
-    overflow: hidden;
-
-    pointer-events: none;
-}
-
-.bubble {
-    position: absolute;
-
-    bottom: -80px;
-
-    width: var(--size);
-    height: var(--size);
-
-    border-radius: 50%;
-
-    border:
-        1px solid rgba(255,255,255,0.38);
-
-    background:
-        radial-gradient(
-            circle at 30% 25%,
-            rgba(255,255,255,0.35),
-            rgba(255,255,255,0.05) 40%,
-            transparent 70%
-        );
-
-    box-shadow:
-        inset 0 0 8px rgba(255,255,255,0.15),
-        0 0 8px rgba(255,255,255,0.05);
-
-    animation:
-        bubbleRise var(--duration) linear infinite;
-
-    animation-delay: var(--delay);
-}
-
-@keyframes bubbleRise {
-
-    0% {
-        transform:
-            translate3d(0, 0, 0)
-            scale(0.7);
-
-        opacity: 0;
-    }
-
-    10% {
-        opacity: 0.6;
-    }
-
-    45% {
-        transform:
-            translate3d(var(--drift), -45vh, 0)
-            scale(1);
-    }
-
-    80% {
-        opacity: 0.45;
-    }
-
-    100% {
-        transform:
-            translate3d(
-                calc(var(--drift) * -0.6),
-                -115vh,
-                0
-            )
-            scale(1.15);
-
-        opacity: 0;
-    }
-}
-
-
-/* --------------------------------
-   해파리 영역
--------------------------------- */
-
-.jellyfish {
-    position: absolute;
-
-    width: min(28vw, 360px);
-
-    user-select: none;
-    -webkit-user-drag: none;
-
-    cursor: pointer;
-
-    will-change: transform;
-
-    filter:
-        drop-shadow(
-            0 15px 25px rgba(0,0,0,0.12)
-        );
-
-    transition:
-        filter 0.3s ease;
-}
-
-
-/* GIF */
-
-.jellyfish img {
-    display: block;
-
-    width: 100%;
-    height: auto;
-
-    pointer-events: none;
-
-    user-select: none;
-}
-
-
-/* --------------------------------
-   첫 번째 해파리
--------------------------------- */
-
-.jellyfish.one {
-
-    left: 13%;
-    top: 25%;
-
-    animation:
-        jellySwim1 8s ease-in-out infinite;
-}
-
-
-/* --------------------------------
-   두 번째 해파리
--------------------------------- */
-
-.jellyfish.two {
-
-    right: 13%;
-    top: 52%;
-
-    width: min(24vw, 310px);
-
-    animation:
-        jellySwim2 10s ease-in-out infinite;
-}
-
-
-/* --------------------------------
-   해파리 유영
--------------------------------- */
-
-@keyframes jellySwim1 {
-
-    0% {
-        transform:
-            translate3d(0, 0, 0)
-            rotate(-3deg);
-    }
-
-    25% {
-        transform:
-            translate3d(45px, -55px, 0)
-            rotate(4deg);
-    }
-
-    50% {
-        transform:
-            translate3d(-20px, -110px, 0)
-            rotate(-2deg);
-    }
-
-    75% {
-        transform:
-            translate3d(-55px, -45px, 0)
-            rotate(5deg);
-    }
-
-    100% {
-        transform:
-            translate3d(0, 0, 0)
-            rotate(-3deg);
-    }
-}
-
-
-@keyframes jellySwim2 {
-
-    0% {
-        transform:
-            translate3d(0, 0, 0)
-            rotate(4deg);
-    }
-
-    25% {
-        transform:
-            translate3d(-55px, -70px, 0)
-            rotate(-4deg);
-    }
-
-    50% {
-        transform:
-            translate3d(20px, -125px, 0)
-            rotate(3deg);
-    }
-
-    75% {
-        transform:
-            translate3d(65px, -50px, 0)
-            rotate(-5deg);
-    }
-
-    100% {
-        transform:
-            translate3d(0, 0, 0)
-            rotate(4deg);
-    }
-}
-
-
-/* --------------------------------
-   클릭 → 젤리처럼 꾸욱
--------------------------------- */
-
-.jellyfish.squish {
-
-    animation:
-        jellySquish 0.65s cubic-bezier(.22,.8,.35,1);
-
-    filter:
-        drop-shadow(
-            0 22px 30px rgba(0,0,0,0.20)
-        );
-}
-
-
-@keyframes jellySquish {
-
-    0% {
-        transform: scale(1,1);
-    }
-
-    15% {
-        transform:
-            scale(1.18,0.78);
-    }
-
-    30% {
-        transform:
-            scale(0.88,1.15);
-    }
-
-    45% {
-        transform:
-            scale(1.08,0.93);
-    }
-
-    65% {
-        transform:
-            scale(0.97,1.04);
-    }
-
-    82% {
-        transform:
-            scale(1.02,0.98);
-    }
-
-    100% {
-        transform:
-            scale(1,1);
-    }
-}
-
-
-/* --------------------------------
-   모바일
--------------------------------- */
-
-@media (max-width: 700px) {
-
-    .jellyfish.one {
-        width: 55vw;
-        left: 3%;
-        top: 25%;
-    }
-
-    .jellyfish.two {
-        width: 48vw;
-        right: 0%;
-        top: 57%;
-    }
-
-    .bubble {
-        opacity: 0.75;
-    }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sea Jelly Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #020514;
+        }
+
+        /* 몽환적인 바다 그라데이션 배경 */
+        .ocean-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(180deg, 
+                #00132c 0%, 
+                #002855 35%, 
+                #003f7a 70%, 
+                #001026 100%
+            );
+            overflow: hidden;
+        }
+
+        /* 바닷속 수광(햇살) 효과 */
+        .caustics {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: radial-gradient(ellipse at 50% -20%, rgba(64, 224, 208, 0.25) 0%, rgba(0, 119, 182, 0.1) 50%, rgba(0, 0, 0, 0) 100%);
+            pointer-events: none;
+            mix-blend-mode: screen;
+            filter: blur(20px);
+            animation: pulseLight 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseLight {
+            0% { opacity: 0.6; transform: scale(1); }
+            100% { opacity: 0.9; transform: scale(1.05); }
+        }
+
+        /* 공기방울 및 입자 캔버스 */
+        #effects-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 해파리 레이어 (동일한 200px 크기) */
+        .jelly-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200px;
+            height: 200px;
+            z-index: 10;
+            will-change: transform;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .jelly-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 25px rgba(0, 212, 255, 0.35));
+            transition: filter 0.3s ease;
+            transform-origin: center center;
+            display: block;
+        }
+
+        /* 젤리 클릭 반응 애니메이션 */
+        .jelly-squish {
+            animation: jellySquish 0.65s cubic-bezier(0.25, 1.4, 0.5, 1) forwards;
+        }
+
+        @keyframes jellySquish {
+            0% {
+                transform: scale(1, 1);
+            }
+            30% {
+                transform: scale(1.3, 0.65);
+            }
+            50% {
+                transform: scale(0.85, 1.25);
+            }
+            70% {
+                transform: scale(1.1, 0.9);
+            }
+            100% {
+                transform: scale(1, 1);
+            }
+        }
+    </style>
 </head>
-
-
 <body>
 
+    <div class="ocean-container" id="ocean">
+        <div class="caustics"></div>
+        <canvas id="effects-canvas"></canvas>
+        
+        <!-- 해파리 1 -->
+        <div class="jelly-wrapper" id="jelly1">
+            <img class="jelly-img" src="https://github.com/user-attachments/assets/8525aa38-6469-41ea-b136-3900e5cac7c8" alt="해파리 1" />
+        </div>
 
-<!-- =================================
-     미세 입자
-================================= -->
+        <!-- 해파리 2 -->
+        <div class="jelly-wrapper" id="jelly2">
+            <img class="jelly-img" src="https://github.com/user-attachments/assets/a1a6ea46-85b2-454e-af50-79e8828a9e97" alt="해파리 2" />
+        </div>
+    </div>
 
-<div class="particles">
+    <script>
+        // ==============================================
+        // 1. 공기방울 및 미세 입자 캔버스
+        // ==============================================
+        const canvas = document.getElementById('effects-canvas');
+        const ctx = canvas.getContext('2d');
 
-    <span class="particle"
-          style="left:5%; --drift:30px; animation-duration:14s,2s;"></span>
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
 
-    <span class="particle"
-          style="left:12%; --drift:-40px; animation-duration:19s,3s;"></span>
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
 
-    <span class="particle"
-          style="left:20%; --drift:55px; animation-duration:16s,2.5s;"></span>
+        class Particle {
+            constructor(type) {
+                this.type = type;
+                this.reset();
+            }
 
-    <span class="particle"
-          style="left:28%; --drift:-25px; animation-duration:22s,4s;"></span>
+            reset() {
+                this.x = Math.random() * width;
+                if (this.type === 'bubble') {
+                    this.y = height + Math.random() * 100;
+                    this.radius = Math.random() * 6 + 2;
+                    this.speedY = Math.random() * 1.5 + 0.5;
+                    this.speedX = Math.random() * 0.6 - 0.3;
+                    this.alpha = Math.random() * 0.6 + 0.3;
+                } else {
+                    this.y = Math.random() * height;
+                    this.radius = Math.random() * 1.5 + 0.5;
+                    this.speedY = Math.random() * 0.2 - 0.1;
+                    this.speedX = Math.random() * 0.4 - 0.2;
+                    this.alpha = Math.random() * 0.5 + 0.2;
+                }
+            }
 
-    <span class="particle"
-          style="left:36%; --drift:45px; animation-duration:17s,3s;"></span>
+            update() {
+                this.x += this.speedX;
+                this.y -= this.speedY;
 
-    <span class="particle"
-          style="left:44%; --drift:-60px; animation-duration:20s,2s;"></span>
+                if (this.type === 'bubble') {
+                    if (this.y < height * 0.5) {
+                        this.alpha -= 0.003;
+                    }
+                    if (this.y < 0 || this.alpha <= 0) {
+                        this.reset();
+                    }
+                } else {
+                    if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+                        this.reset();
+                    }
+                }
+            }
 
-    <span class="particle"
-          style="left:52%; --drift:35px; animation-duration:15s,3.5s;"></span>
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
 
-    <span class="particle"
-          style="left:60%; --drift:-35px; animation-duration:23s,2.5s;"></span>
+                if (this.type === 'bubble') {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
 
-    <span class="particle"
-          style="left:68%; --drift:60px; animation-duration:18s,4s;"></span>
+                    ctx.beginPath();
+                    ctx.arc(this.x - this.radius * 0.3, this.y - this.radius * 0.3, this.radius * 0.3, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(180, 240, 255, 0.7)';
+                    ctx.shadowBlur = 4;
+                    ctx.shadowColor = 'rgba(0, 212, 255, 0.8)';
+                    ctx.fill();
+                }
 
-    <span class="particle"
-          style="left:76%; --drift:-45px; animation-duration:21s,3s;"></span>
+                ctx.restore();
+            }
+        }
 
-    <span class="particle"
-          style="left:84%; --drift:25px; animation-duration:16s,2s;"></span>
+        const particles = [];
+        for (let i = 0; i < 40; i++) particles.push(new Particle('bubble'));
+        for (let i = 0; i < 80; i++) particles.push(new Particle('dust'));
 
-    <span class="particle"
-          style="left:92%; --drift:-30px; animation-duration:19s,3.5s;"></span>
-
-</div>
-
-
-<!-- =================================
-     기포
-================================= -->
-
-<div class="bubbles">
-
-    <span class="bubble"
-          style="
-          left:8%;
-          --size:14px;
-          --duration:11s;
-          --delay:-3s;
-          --drift:45px;
-          "></span>
-
-    <span class="bubble"
-          style="
-          left:17%;
-          --size:8px;
-          --duration:14s;
-          --delay:-8s;
-          --drift:-35px;
-          "></span>
-
-    <span class="bubble"
-          style="
-          left:27%;
-          --size:22px;
-          --duration:17s;
-          --delay:-12s;
-          --drift:60px;
-          "></span>
-
-    <span class="bubble"
-          style="
-          left:39%;
-          --size:10px;
-          --duration:12s;
-          --delay:-4s;
-          --drift:-50px;
-          "></span>
-
-    <span class="bubble"
-          style="
-          left:50%;
-          --size:17px;
-          --duration:15s;
-          --delay:-10s;
-          --drift:40px;
-          "></span>
-
-    <span class="bubble"
-          style="
-          left:62%;
-          --size:7px;
-          --duration:10s;
-          --delay:-6s;
-          --drift:-45px;
-          "></span>
-
-    <span class="bubble"
-          style="
-          left:72%;
-          --size:25px;
-          --duration:19s;
-          --delay:-14s;
-          --drift:50px;
-          "></span>
-
-    <span class="bubble"
-          style="
-          left:84%;
-          --size:11px;
-          --duration:13s;
-          --delay:-2s;
-          --drift:-55px;
-          "></span>
-
-    <span class="bubble"
-          style="
-          left:93%;
-          --size:18px;
-          --duration:16s;
-          --delay:-9s;
-          --drift:35px;
-          "></span>
-
-</div>
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
 
 
-<!-- =================================
-     해파리
-================================= -->
+        // ==============================================
+        // 2. 해파리 유영 물리 및 상호작용 (거리유지 & 겹침 방지)
+        // ==============================================
+        class FloatingJelly {
+            constructor(elementId, initialX, initialY) {
+                this.wrapper = document.getElementById(elementId);
+                this.img = this.wrapper.querySelector('.jelly-img');
 
-<div class="jellyfish one"
-     onclick="squish(this)">
+                this.x = initialX;
+                this.y = initialY;
+                
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                
+                this.angle = 0;
+                this.targetAngle = 0;
+                
+                this.timeSeed = Math.random() * 1000;
+                this.isSquishing = false;
+                this.radius = 100; // 크기 동일화 (200px / 2)
 
-    <img
-        src="https://github.com/user-attachments/assets/8525aa38-6469-41ea-b136-3900e5cac7c8"
-        alt="Jellyfish 1"
-    >
+                this.wrapper.addEventListener('pointerdown', (e) => this.squish(e));
+            }
 
-</div>
+            squish(e) {
+                if (this.isSquishing) return;
+                this.isSquishing = true;
 
+                this.img.classList.remove('jelly-squish');
+                void this.img.offsetWidth;
+                this.img.classList.add('jelly-squish');
 
-<div class="jellyfish two"
-     onclick="squish(this)">
+                this.vx += (Math.random() - 0.5) * 2;
+                this.vy += (Math.random() - 0.5) * 2;
 
-    <img
-        src="https://github.com/user-attachments/assets/a1a6ea46-85b2-454e-af50-79e8828a9e97"
-        alt="Jellyfish 2"
-    >
+                setTimeout(() => {
+                    this.img.classList.remove('jelly-squish');
+                    this.isSquishing = false;
+                }, 650);
+            }
 
-</div>
+            update() {
+                this.timeSeed += 0.005;
 
+                // 유영 노이즈 알고리즘
+                const noiseX = Math.sin(this.timeSeed) * Math.cos(this.timeSeed * 0.7);
+                const noiseY = Math.cos(this.timeSeed * 0.8) * Math.sin(this.timeSeed * 0.5);
 
-<script>
+                this.vx += noiseX * 0.012;
+                this.vy += noiseY * 0.012;
 
-/* --------------------------------
-   클릭하면 젤리처럼 눌림
--------------------------------- */
+                // 속도 상한선
+                const maxSpeed = 1.0;
+                const speed = Math.hypot(this.vx, this.vy);
+                if (speed > maxSpeed) {
+                    this.vx = (this.vx / speed) * maxSpeed;
+                    this.vy = (this.vy / speed) * maxSpeed;
+                }
 
-function squish(element) {
+                // 수중 감쇄
+                this.vx *= 0.985;
+                this.vy *= 0.985;
 
-    /*
-     * 기존 애니메이션을 잠깐 멈추고
-     * squish 애니메이션을 실행
-     */
+                this.x += this.vx;
+                this.y += this.vy;
 
-    element.classList.remove("squish");
+                // 방향 회전
+                if (Math.abs(this.vx) > 0.05 || Math.abs(this.vy) > 0.05) {
+                    this.targetAngle = Math.atan2(this.vy, this.vx) + Math.PI / 2;
+                }
 
-    /*
-     * 브라우저가 class 제거를 인식하도록
-     * 강제로 reflow
-     */
+                let diff = this.targetAngle - this.angle;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                this.angle += diff * 0.03;
 
-    void element.offsetWidth;
+                // 화면 경계 반사
+                const margin = 120;
+                const screenW = window.innerWidth;
+                const screenH = window.innerHeight;
 
-    element.classList.add("squish");
+                if (this.x < margin) { this.vx += 0.04; }
+                if (this.x > screenW - margin - 200) { this.vx -= 0.04; }
+                if (this.y < margin) { this.vy += 0.04; }
+                if (this.y > screenH - margin - 200) { this.vy -= 0.04; }
 
+                this.render();
+            }
 
-    /*
-     * 끝나면 다시 자연스럽게 유영
-     */
+            render() {
+                const breathing = Math.sin(this.timeSeed * 3) * 0.03 + 1;
+                this.wrapper.style.transform = `translate3d(${this.x}px, ${this.y}px, 0px) rotate(${this.angle}rad) scale(${breathing})`;
+            }
+        }
 
-    setTimeout(() => {
+        // 초기 시작 위치 (화면 중앙 근처)
+        const startX1 = window.innerWidth * 0.5 - 220;
+        const startY1 = window.innerHeight * 0.5 - 100;
 
-        element.classList.remove("squish");
+        const startX2 = window.innerWidth * 0.5 + 20;
+        const startY2 = window.innerHeight * 0.5 - 100;
 
-    }, 650);
+        const jelly1 = new FloatingJelly('jelly1', startX1, startY1);
+        const jelly2 = new FloatingJelly('jelly2', startX2, startY2);
 
-}
+        // 상호 간 거리 유지 및 겹침 방지 처리 알고리즘
+        function handleInteraction(j1, j2) {
+            // 각 해파리의 중심점 계산
+            const c1x = j1.x + 100;
+            const c1y = j1.y + 100;
+            const c2x = j2.x + 100;
+            const c2y = j2.y + 100;
 
-</script>
+            const dx = c2x - c1x;
+            const dy = c2y - c1y;
+            const dist = Math.hypot(dx, dy);
 
+            const minDistance = 220; // 겹치지 않기 위한 최소 거리에 관한 값
+            const maxDistance = 450; // 멀어지지 않기 위한 최대 거리에 관한 값
+
+            // 1. 겹침 방지 (서로 밀어냄)
+            if (dist < minDistance && dist > 0) {
+                const overlap = minDistance - dist;
+                const force = (overlap / minDistance) * 0.05;
+                const nx = dx / dist;
+                const ny = dy / dist;
+
+                j1.vx -= nx * force;
+                j1.vy -= ny * force;
+                j2.vx += nx * force;
+                j2.vy += ny * force;
+            }
+
+            // 2. 멀어짐 방지 (서로 당김)
+            if (dist > maxDistance) {
+                const pull = (dist - maxDistance) * 0.0003;
+                const nx = dx / dist;
+                const ny = dy / dist;
+
+                j1.vx += nx * pull;
+                j1.vy += ny * pull;
+                j2.vx -= nx * pull;
+                j2.vy -= ny * pull;
+            }
+        }
+
+        // 메인 루프 (60FPS)
+        function mainLoop() {
+            handleInteraction(jelly1, jelly2);
+            jelly1.update();
+            jelly2.update();
+            requestAnimationFrame(mainLoop);
+        }
+
+        mainLoop();
+    </script>
 </body>
 </html>
+
